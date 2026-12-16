@@ -32,14 +32,33 @@ function getYouTubeEmbed(value: string): string | null {
   const input = value.trim();
   if (!input) return null;
 
-  const playlistMatch = input.match(/[?&]list=([a-zA-Z0-9_-]+)/);
-  if (playlistMatch) return `https://www.youtube-nocookie.com/embed/videoseries?list=${playlistMatch[1]}`;
+  // Accept a raw 11-character YouTube video ID.
+  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) {
+    return `https://www.youtube-nocookie.com/embed/${input}?rel=0&playsinline=1`;
+  }
 
-  const videoMatch = input.match(/(?:youtu\\.be\\/|youtube(?:-nocookie)?\\.com\\/(?:watch\\?v=|embed\\/|shorts\\/|live\\/))([a-zA-Z0-9_-]{11})/);
-  if (videoMatch) return `https://www.youtube-nocookie.com/embed/${videoMatch[1]}?rel=0&playsinline=1`;
+  try {
+    const url = new URL(input);
+    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
+    const isYouTube = host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com";
+    const isShortLink = host === "youtu.be";
 
-  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return `https://www.youtube-nocookie.com/embed/${input}?rel=0&playsinline=1`;
-  return null;
+    if (!isYouTube && !isShortLink) return null;
+
+    const playlistId = url.searchParams.get("list");
+    if (playlistId && /^[a-zA-Z0-9_-]+$/.test(playlistId)) {
+      return `https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}`;
+    }
+
+    const videoId = isShortLink
+      ? url.pathname.split("/").filter(Boolean)[0]
+      : url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).slice(-1)[0];
+
+    if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return null;
+    return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&playsinline=1`;
+  } catch {
+    return null;
+  }
 }
 
 const playlists = [
