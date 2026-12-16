@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Headphones, Search, Play, Heart, Music2, Sparkles, Menu } from "lucide-react";
+import { ArrowRight, Headphones, Search, Play, Music2, Sparkles, Menu } from "lucide-react";
 
 const categories = [
   { name: "All celebrations", emoji: "✨" },
