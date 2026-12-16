@@ -34,3 +34,23 @@
 .play-button{z-index:2}
 @media(max-width:900px){.occasion-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.occasion-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-group{grid-template-columns:1fr;gap:5px}.filter-group>span{padding-top:0}.filter-panel{padding:14px}.playlist-art{height:220px}}
+
+
+/* Phase 2: YouTube listening experience */
+.youtube-search-link{display:inline-flex;align-items:center;gap:7px;margin-top:13px;color:#98764d;font-size:9px;font-weight:700;letter-spacing:.2px}
+.youtube-search-link:hover{text-decoration:underline}
+.youtube-player-panel{margin-top:34px;padding:26px;background:#fbf8f1;border:1px solid #e4dacb}
+.youtube-player-copy h3{font-family:'Cormorant Garamond',serif;font-size:31px;font-weight:600;margin:9px 0 4px}
+.youtube-player-copy p{font-size:10px;line-height:1.8;color:#82766a;margin:0 0 18px}
+.youtube-load-row{display:flex;gap:9px;margin-bottom:16px}
+.youtube-load-row input{flex:1;min-width:0;height:43px;border:1px solid #ddd2c1;background:#fffdf9;padding:0 13px;font-size:10px;outline:0;color:var(--ink)}
+.youtube-load-row input:focus{border-color:#ad8b58}
+.youtube-load-row button{display:flex;align-items:center;justify-content:center;gap:9px;padding:0 17px;border:0;background:#30271f;color:#fbf8f1;font-size:9px;font-weight:700;cursor:pointer}
+.youtube-load-row button:hover{background:#806044}
+.youtube-error{color:#a34d3e;font-size:10px;margin:0 0 12px}
+.youtube-frame-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:560px;background:#211c18}
+.youtube-frame-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.youtube-placeholder{min-height:190px;background:#eee7dc;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#8d7a62}
+.youtube-placeholder span{width:48px;height:48px;border:1px solid #cbb58f;border-radius:50%;display:grid;place-items:center}
+.youtube-placeholder p{font-size:10px;letter-spacing:.3px}
+@media(max-width:650px){.youtube-player-panel{padding:18px 14px}.youtube-load-row{flex-direction:column}.youtube-load-row button{height:42px}.youtube-frame-wrap{min-height:210px;aspect-ratio:16/9}}
