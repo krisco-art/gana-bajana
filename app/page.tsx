@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Headphones, Search, Play, Music2, Sparkles, Menu } from "lucide-react";
+import { ArrowRight, Headphones, Search, Play, ListMusic, Music2, Sparkles, Menu } from "lucide-react";
 
 const categories = [
   { name: "All celebrations", emoji: "✨" },
@@ -111,7 +111,7 @@ export default function Home() {
           <div className="language-row"><span>LANGUAGE</span>{["All languages", "Hindi", "Punjabi"].map((item) => <button key={item} onClick={() => setLanguage(item)} aria-pressed={language === item} className={language === item ? "language-chip active" : "language-chip"}>{item}</button>)}</div>
           <div className="playlist-grid">
             {filtered.map((item) => <article className="playlist-card" key={item.title}>
-              <div className={`playlist-art art-${item.color}`}><span className="playlist-emoji">{item.emoji}</span><span className="playlist-stamp">GB <i>♫</i></span><button className="play-button" onClick={() => setSelectedPlaylist(item.title)} aria-label={`View tracks in ${item.title}`}><Play size={18} fill="currentColor" /></button></div>
+              <div className={`playlist-art art-${item.color}`}><span className="playlist-emoji">{item.emoji}</span><span className="playlist-stamp">GB <i>♫</i></span><button className="play-button" onClick={() => setSelectedPlaylist(item.title)} aria-label={`View tracks in ${item.title}`}><ListMusic size={18} /></button></div>
               <div className="playlist-info"><div className="playlist-meta">{item.event.toUpperCase()} <span>·</span> {item.songs} SONGS</div><h3>{item.title}</h3><p>{item.mood}</p><div className="track-line">{item.tracks}</div></div>
             </article>)}
           </div>
