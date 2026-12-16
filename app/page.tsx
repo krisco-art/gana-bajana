@@ -28,6 +28,20 @@ const languages = ["Hindi", "Punjabi", "Bhojpuri", "Haryanvi", "Rajasthani", "Ma
 const moods = ["All moods", "High energy", "Romantic", "Feel good", "Traditional", "Emotional", "Chill", "Devotional"];
 const genres = ["All genres", "Bollywood", "Folk", "Bhangra", "Regional hits", "Indie", "Classical", "Devotional", "Pop"];
 
+function getYouTubeEmbed(value: string): string | null {
+  const input = value.trim();
+  if (!input) return null;
+
+  const playlistMatch = input.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+  if (playlistMatch) return `https://www.youtube-nocookie.com/embed/videoseries?list=${playlistMatch[1]}`;
+
+  const videoMatch = input.match(/(?:youtu\\.be\\/|youtube(?:-nocookie)?\\.com\\/(?:watch\\?v=|embed\\/|shorts\\/|live\\/))([a-zA-Z0-9_-]{11})/);
+  if (videoMatch) return `https://www.youtube-nocookie.com/embed/${videoMatch[1]}?rel=0&playsinline=1`;
+
+  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) return `https://www.youtube-nocookie.com/embed/${input}?rel=0&playsinline=1`;
+  return null;
+}
+
 const playlists = [
   { title: "The Big Fat Indian Wedding", event: "Wedding", languages: ["Hindi", "Punjabi"], songs: 32, time: "1 hr 48 min", mood: "High energy", genre: "Bollywood", color: "rose", emoji: "💍", tracks: "London Thumakda · Gallan Goodiyaan", tag: "THE BIG DAY" },
   { title: "Haldi Hai!", event: "Haldi", languages: ["Hindi", "Marathi"], songs: 24, time: "1 hr 12 min", mood: "Feel good", genre: "Folk", color: "yellow", emoji: "🌼", tracks: "Navrai Majhi · Gud Naal Ishq Mitha", tag: "SUNSHINE MIX" },
@@ -57,6 +71,9 @@ export default function Home() {
   const [mood, setMood] = useState("All moods");
   const [genre, setGenre] = useState("All genres");
   const [selectedPlaylist, setSelectedPlaylist] = useState<string | null>(null);
+  const [youtubeInput, setYoutubeInput] = useState("");
+  const [youtubeEmbed, setYoutubeEmbed] = useState<string | null>(null);
+  const [youtubeError, setYoutubeError] = useState("");
 
   const filtered = useMemo(() => playlists.filter((playlist) => {
     const matchesCategory = active === "All celebrations" || playlist.event === active;
@@ -68,6 +85,15 @@ export default function Home() {
   }), [active, language, mood, genre, query]);
 
   const selected = playlists.find((playlist) => playlist.title === selectedPlaylist);
+  const loadYouTube = () => {
+    const embedUrl = getYouTubeEmbed(youtubeInput);
+    if (!embedUrl) {
+      setYoutubeError("Paste a valid YouTube video or playlist link to load it here.");
+      return;
+    }
+    setYoutubeError("");
+    setYoutubeEmbed(embedUrl);
+  };
   const chooseCategory = (name: string) => {
     setActive(name);
     document.getElementById("playlists")?.scrollIntoView({ behavior: "smooth" });
@@ -146,12 +172,18 @@ export default function Home() {
                 <span className="playlist-stamp">GANA<br />BAJANA</span>
                 <button className="play-button" onClick={() => setSelectedPlaylist(item.title)} aria-label={`View tracks in ${item.title}`}><ListMusic size={18} /></button>
               </div>
-              <div className="playlist-info"><div className="playlist-meta">{item.event.toUpperCase()} <span>·</span> {item.songs} SONGS</div><h3>{item.title}</h3><p>{item.mood} · {item.genre}</p><div className="track-line">{item.languages.join(" / ")} · {item.time}</div></div>
+              <div className="playlist-info"><div className="playlist-meta">{item.event.toUpperCase()} <span>·</span> {item.songs} SONGS</div><h3>{item.title}</h3><p>{item.mood} · {item.genre}</p><div className="track-line">{item.languages.join(" / ")} · {item.time}</div><a className="youtube-search-link" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(item.tracks.replace(" · ", " ") + " " + item.languages[0] + " songs")}`} target="_blank" rel="noreferrer">Find these songs on YouTube <ArrowRight size={13} /></a></div>
             </article>)}
           </div>
           {filtered.length === 0 && <div className="empty-state">No playlists match those filters. Try another language, mood or genre.</div>}
-          {selected && <div className="track-details"><div><span className="section-kicker">PLAYLIST DETAILS</span><h3>{selected.title}</h3><p>{selected.tracks}</p><small>{selected.languages.join(" / ")} · {selected.songs} songs · {selected.time}</small></div><button onClick={() => setSelectedPlaylist(null)} aria-label="Close playlist details">Close</button></div>}
-          <p className="demo-note">Playlist details are curated examples for now. Audio previews and streaming links will be added after a music provider is connected.</p>
+          {selected && <div className="track-details"><div><span className="section-kicker">PLAYLIST DETAILS</span><h3>{selected.title}</h3><p>{selected.tracks}</p><small>{selected.languages.join(" / ")} · {selected.songs} songs · {selected.time}</small><a className="youtube-search-link" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(selected.tracks.replace(" · ", " ") + " " + selected.languages[0] + " songs")}`} target="_blank" rel="noreferrer">Search this playlist on YouTube <ArrowRight size={13} /></a></div><button onClick={() => setSelectedPlaylist(null)} aria-label="Close playlist details">Close</button></div>}
+          <section className="youtube-player-panel" aria-label="YouTube music player">
+            <div className="youtube-player-copy"><span className="section-kicker">LISTEN WITH YOUTUBE</span><h3>Bring your playlist to life.</h3><p>Paste a YouTube video or playlist link and listen right here. YouTube controls playback inside the player.</p></div>
+            <div className="youtube-load-row"><input aria-label="YouTube video or playlist URL" value={youtubeInput} onChange={(event) => { setYoutubeInput(event.target.value); setYoutubeError(""); }} onKeyDown={(event) => { if (event.key === "Enter") loadYouTube(); }} placeholder="Paste a YouTube link or video ID..." /><button onClick={loadYouTube}>Load player <Play size={14} fill="currentColor" /></button></div>
+            {youtubeError && <p className="youtube-error" role="alert">{youtubeError}</p>}
+            {youtubeEmbed ? <div className="youtube-frame-wrap"><iframe src={youtubeEmbed} title="YouTube music player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> : <div className="youtube-placeholder"><span><Play size={22} fill="currentColor" /></span><p>Your YouTube player will appear here</p></div>}
+          </section>
+          <p className="demo-note">Playlist suggestions are curated examples. Use the YouTube links to find the songs, or paste a video or playlist link above to play it here. Some videos may not allow embedding.</p>
         </div>
       </section>
 
