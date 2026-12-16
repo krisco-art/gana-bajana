@@ -14,12 +14,12 @@ const categories = [
 ];
 
 const playlists = [
-  { title: "The Big Fat Indian Wedding", event: "Wedding", songs: 32, time: "1 hr 48 min", mood: "Full-on celebration", color: "rose", emoji: "💍", tracks: "London Thumakda · Gallan Goodiyaan" },
-  { title: "Haldi Hai!", event: "Haldi", songs: 24, time: "1 hr 12 min", mood: "Sunshine & marigolds", color: "yellow", emoji: "🌼", tracks: "Navrai Majhi · Gud Naal Ishq Mitha" },
-  { title: "Mehendi Nights", event: "Mehendi", songs: 28, time: "1 hr 26 min", mood: "Pretty, playful & filmy", color: "green", emoji: "🌿", tracks: "Mehndi Laga Ke Rakhna · Cutiepie" },
-  { title: "Dance Floor Dhamaal", event: "Sangeet", songs: 36, time: "2 hr 05 min", mood: "No sitting allowed", color: "purple", emoji: "🪩", tracks: "Kala Chashma · Aankh Marey" },
-  { title: "Birthday Bash", event: "Birthday", songs: 22, time: "58 min", mood: "Make a wish, then dance", color: "blue", emoji: "🎂", tracks: "Baar Baar Din Ye Aaye · Abhi Toh Party" },
-  { title: "Made for Each Other", event: "Engagement", songs: 20, time: "1 hr 03 min", mood: "A little romance", color: "peach", emoji: "💖", tracks: "Ranjha · Raataan Lambiyan" },
+  { title: "The Big Fat Indian Wedding", event: "Wedding", language: "Hindi", songs: 32, time: "1 hr 48 min", mood: "Full-on celebration", color: "rose", emoji: "💍", tracks: "London Thumakda · Gallan Goodiyaan" },
+  { title: "Haldi Hai!", event: "Haldi", language: "Hindi", songs: 24, time: "1 hr 12 min", mood: "Sunshine & marigolds", color: "yellow", emoji: "🌼", tracks: "Navrai Majhi · Gud Naal Ishq Mitha" },
+  { title: "Mehendi Nights", event: "Mehendi", language: "Hindi", songs: 28, time: "1 hr 26 min", mood: "Pretty, playful & filmy", color: "green", emoji: "🌿", tracks: "Mehndi Laga Ke Rakhna · Cutiepie" },
+  { title: "Dance Floor Dhamaal", event: "Sangeet", language: "Hindi + Punjabi", songs: 36, time: "2 hr 05 min", mood: "No sitting allowed", color: "purple", emoji: "🪩", tracks: "Kala Chashma · Aankh Marey" },
+  { title: "Birthday Bash", event: "Birthday", language: "Hindi", songs: 22, time: "58 min", mood: "Make a wish, then dance", color: "blue", emoji: "🎂", tracks: "Baar Baar Din Ye Aaye · Abhi Toh Party" },
+  { title: "Made for Each Other", event: "Engagement", language: "Hindi + Punjabi", songs: 20, time: "1 hr 03 min", mood: "A little romance", color: "peach", emoji: "💖", tracks: "Ranjha · Raataan Lambiyan" },
 ];
 
 const occasions = [
@@ -35,12 +35,18 @@ export default function Home() {
   const [active, setActive] = useState("All celebrations");
   const [query, setQuery] = useState("");
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [language, setLanguage] = useState("All languages");
+  const [selectedPlaylist, setSelectedPlaylist] = useState<string | null>(null);
 
   const filtered = useMemo(() => playlists.filter((playlist) => {
     const matchesCategory = active === "All celebrations" || playlist.event === active;
-    const matchesSearch = (playlist.title + " " + playlist.event + " " + playlist.mood).toLowerCase().includes(query.toLowerCase());
-    return matchesCategory && matchesSearch;
-  }), [active, query]);
+    const matchesLanguage = language === "All languages" || playlist.language.includes(language);
+    const searchableText = [playlist.title, playlist.event, playlist.mood, playlist.tracks, playlist.language].join(" ").toLowerCase();
+    const matchesSearch = searchableText.includes(query.trim().toLowerCase());
+    return matchesCategory && matchesLanguage && matchesSearch;
+  }), [active, language, query]);
+
+  const selected = playlists.find((playlist) => playlist.title === selectedPlaylist);
 
   const chooseCategory = (name: string) => {
     setActive(name);
@@ -101,15 +107,17 @@ export default function Home() {
             <div><span className="section-kicker">HANDPICKED FOR YOUR BIG DAYS</span><h2>Play the <em>perfect vibe.</em></h2></div>
             <div className="search-box"><Search size={17} /><input aria-label="Search playlists" placeholder="Search an occasion or vibe..." value={query} onChange={(e) => setQuery(e.target.value)} /></div>
           </div>
-          <div className="filter-row">{categories.map((item) => <button key={item.name} onClick={() => setActive(item.name)} className={active === item.name ? "filter-chip active" : "filter-chip"}>{item.emoji} {item.name}</button>)}</div>
+          <div className="filter-row" aria-label="Filter by occasion">{categories.map((item) => <button key={item.name} onClick={() => setActive(item.name)} aria-pressed={active === item.name} className={active === item.name ? "filter-chip active" : "filter-chip"}>{item.emoji} {item.name}</button>)}</div>
+          <div className="language-row"><span>LANGUAGE</span>{["All languages", "Hindi", "Punjabi"].map((item) => <button key={item} onClick={() => setLanguage(item)} aria-pressed={language === item} className={language === item ? "language-chip active" : "language-chip"}>{item}</button>)}</div>
           <div className="playlist-grid">
             {filtered.map((item) => <article className="playlist-card" key={item.title}>
-              <div className={`playlist-art art-${item.color}`}><span className="playlist-emoji">{item.emoji}</span><span className="playlist-stamp">GB <i>♫</i></span><button className="play-button" aria-label={`Preview ${item.title}`}><Play size={18} fill="currentColor" /></button></div>
+              <div className={`playlist-art art-${item.color}`}><span className="playlist-emoji">{item.emoji}</span><span className="playlist-stamp">GB <i>♫</i></span><button className="play-button" onClick={() => setSelectedPlaylist(item.title)} aria-label={`View tracks in ${item.title}`}><Play size={18} fill="currentColor" /></button></div>
               <div className="playlist-info"><div className="playlist-meta">{item.event.toUpperCase()} <span>·</span> {item.songs} SONGS</div><h3>{item.title}</h3><p>{item.mood}</p><div className="track-line">{item.tracks}</div></div>
             </article>)}
           </div>
-          {filtered.length === 0 && <div className="empty-state">No playlists found. Try another occasion or search.</div>}
-          <p className="demo-note">Playlist names and track lists are sample content for this first preview. Music playback will be added in the next phase.</p>
+          {filtered.length === 0 && <div className="empty-state">No playlists match those filters. Try another language or occasion.</div>}
+          {selected && <div className="track-details"><div><span className="section-kicker">PLAYLIST DETAILS</span><h3>{selected.title}</h3><p>{selected.tracks}</p><small>{selected.language} · {selected.songs} songs · {selected.time}</small></div><button onClick={() => setSelectedPlaylist(null)} aria-label="Close playlist details">Close</button></div>}
+          <p className="demo-note">Playlist details are curated examples for now. Audio previews and streaming links will be added after a music provider is connected.</p>
         </div>
       </section>
 
