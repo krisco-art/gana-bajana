@@ -82,3 +82,26 @@
 .hosted-queue-note{color:#c6a36b}
 .hosted-player-panel audio{display:none}
 @media(max-width:650px){.hosted-player-panel{padding:19px 14px}.hosted-player-main{grid-template-columns:68px minmax(0,1fr);gap:13px;padding:13px}.hosted-track-details>strong{font-size:20px}.hosted-volume{grid-column:1/-1;justify-content:flex-end}.hosted-volume input{max-width:130px}.hosted-progress{gap:6px}.hosted-controls{gap:13px}}
+
+/* Keep the player available while visitors browse the page */
+.hosted-player-panel{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:12px 6%;border-left:0;border-right:0;border-bottom:0;box-shadow:0 -10px 35px #211c1830;display:grid;grid-template-columns:minmax(170px,230px) minmax(0,1fr);align-items:center;gap:22px}
+.hosted-player-heading h3{font-size:24px;margin:3px 0}
+.hosted-player-heading p{display:none}
+.hosted-player-main{padding:10px 14px;grid-template-columns:64px minmax(0,1fr) 110px;gap:16px}
+.hosted-cover{max-width:64px}
+.hosted-track-details>strong{font-size:20px}
+.hosted-progress{margin-top:7px}
+.hosted-controls{margin-top:4px}
+.hosted-controls button{height:27px}
+.hosted-controls .hosted-main-control{height:34px;width:34px}
+.hosted-player-message,.hosted-queue-note{margin:4px 0 0;grid-column:2}
+main{padding-bottom:155px}
+@media(max-width:650px){
+  .hosted-player-panel{padding:10px 12px;display:block}
+  .hosted-player-heading{display:none}
+  .hosted-player-main{grid-template-columns:54px minmax(0,1fr);padding:9px;gap:10px}
+  .hosted-cover{max-width:54px}
+  .hosted-volume{grid-column:1/-1}
+  .hosted-player-message,.hosted-queue-note{margin:6px 4px 0}
+  main{padding-bottom:190px}
+}
