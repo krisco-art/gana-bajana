@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ArrowRight, Headphones, Search, Play, ListMusic, Music2, Sparkles, Menu, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowRight, Headphones, Search, Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, Music2, Sparkles, Menu, X } from "lucide-react";
 
 const occasions = [
   { title: "Wedding", subtitle: "The grand celebration", emoji: "💍", color: "occasion-rose" },
@@ -28,38 +28,21 @@ const languages = ["Hindi", "Punjabi", "Bhojpuri", "Haryanvi", "Rajasthani", "Ma
 const moods = ["All moods", "High energy", "Romantic", "Feel good", "Traditional", "Emotional", "Chill", "Devotional"];
 const genres = ["All genres", "Bollywood", "Folk", "Bhangra", "Regional hits", "Indie", "Classical", "Devotional", "Pop"];
 
-function getYouTubeEmbed(value: string): string | null {
-  const input = value.trim();
-  if (!input) return null;
+type AudioTrack = {
+  id: string;
+  title: string;
+  artist: string;
+  src: string;
+  cover?: string;
+};
 
-  // Accept a raw 11-character YouTube video ID.
-  if (/^[a-zA-Z0-9_-]{11}$/.test(input)) {
-    return `https://www.youtube-nocookie.com/embed/${input}?rel=0&playsinline=1`;
-  }
-
-  try {
-    const url = new URL(input);
-    const host = url.hostname.toLowerCase().replace(/^www\\./, "");
-    const isYouTube = host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com";
-    const isShortLink = host === "youtu.be";
-
-    if (!isYouTube && !isShortLink) return null;
-
-    const playlistId = url.searchParams.get("list");
-    if (playlistId && /^[a-zA-Z0-9_-]+$/.test(playlistId)) {
-      return `https://www.youtube-nocookie.com/embed/videoseries?list=${playlistId}`;
-    }
-
-    const videoId = isShortLink
-      ? url.pathname.split("/").filter(Boolean)[0]
-      : url.searchParams.get("v") || url.pathname.split("/").filter(Boolean).slice(-1)[0];
-
-    if (!videoId || !/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return null;
-    return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&playsinline=1`;
-  } catch {
-    return null;
-  }
-}
+// Add only audio files that Gana Bajana has permission to host.
+// Place files inside public/music and reference them with a path such as /music/wedding/song.mp3.
+const audioLibrary: Record<string, AudioTrack[]> = {
+  // Wedding: [
+  //   { id: "wedding-01", title: "Track title", artist: "Artist", src: "/music/wedding/track-name.mp3" },
+  // ],
+};
 
 const playlists = [
   { title: "The Big Fat Indian Wedding", event: "Wedding", languages: ["Hindi", "Punjabi"], songs: 32, time: "1 hr 48 min", mood: "High energy", genre: "Bollywood", color: "rose", emoji: "💍", tracks: "London Thumakda · Gallan Goodiyaan", tag: "THE BIG DAY" },
@@ -90,9 +73,15 @@ export default function Home() {
   const [mood, setMood] = useState("All moods");
   const [genre, setGenre] = useState("All genres");
   const [selectedPlaylist, setSelectedPlaylist] = useState<string | null>(null);
-  const [youtubeInput, setYoutubeInput] = useState("");
-  const [youtubeEmbed, setYoutubeEmbed] = useState<string | null>(null);
-  const [youtubeError, setYoutubeError] = useState("");
+  const [queue, setQueue] = useState<AudioTrack[]>([]);
+  const [trackIndex, setTrackIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(0.8);
+  const [playerMessage, setPlayerMessage] = useState("Choose a playlist to see its available tracks.");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const currentTrack = queue[trackIndex] ?? null;
 
   const filtered = useMemo(() => playlists.filter((playlist) => {
     const matchesCategory = active === "All celebrations" || playlist.event === active;
@@ -104,14 +93,63 @@ export default function Home() {
   }), [active, language, mood, genre, query]);
 
   const selected = playlists.find((playlist) => playlist.title === selectedPlaylist);
-  const loadYouTube = () => {
-    const embedUrl = getYouTubeEmbed(youtubeInput);
-    if (!embedUrl) {
-      setYoutubeError("Paste a valid YouTube video or playlist link to load it here.");
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !currentTrack) return;
+    audio.volume = volume;
+    audio.load();
+    if (isPlaying) {
+      audio.play().catch(() => {
+        setIsPlaying(false);
+        setPlayerMessage("This audio file could not be played. Check that the file exists and is a supported format.");
+      });
+    }
+  }, [currentTrack, isPlaying, volume]);
+
+  const startPlaylist = (event: string) => {
+    const tracks = audioLibrary[event] ?? [];
+    setSelectedPlaylist(playlists.find((playlist) => playlist.event === event)?.title ?? null);
+    setQueue(tracks);
+    setTrackIndex(0);
+    setCurrentTime(0);
+    setDuration(0);
+    if (tracks.length === 0) {
+      setIsPlaying(false);
+      setPlayerMessage(`Audio for ${event} has not been added yet. Add licensed audio files to the music library to enable playback.`);
       return;
     }
-    setYoutubeError("");
-    setYoutubeEmbed(embedUrl);
+    setPlayerMessage("");
+    setIsPlaying(true);
+  };
+
+  const togglePlayback = () => {
+    const audio = audioRef.current;
+    if (!audio || !currentTrack) return;
+    if (isPlaying) {
+      audio.pause();
+      setIsPlaying(false);
+    } else {
+      audio.play().then(() => setIsPlaying(true)).catch(() => {
+        setPlayerMessage("Playback could not start. Please check the audio file.");
+      });
+    }
+  };
+
+  const changeTrack = (direction: number) => {
+    if (!queue.length) return;
+    const nextIndex = (trackIndex + direction + queue.length) % queue.length;
+    setTrackIndex(nextIndex);
+    setCurrentTime(0);
+    setDuration(0);
+    setIsPlaying(true);
+  };
+
+  const formatTime = (seconds: number) => {
+    if (!Number.isFinite(seconds)) return "0:00";
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${String(secs).padStart(2, "0")}`;
   };
   const chooseCategory = (name: string) => {
     setActive(name);
@@ -189,20 +227,38 @@ export default function Home() {
                 <span className="playlist-emoji">{item.emoji}</span>
                 <span className="art-title">{item.tag}</span>
                 <span className="playlist-stamp">GANA<br />BAJANA</span>
-                <button className="play-button" onClick={() => setSelectedPlaylist(item.title)} aria-label={`View tracks in ${item.title}`}><ListMusic size={18} /></button>
+                <button className="play-button" onClick={() => startPlaylist(item.event)} aria-label={`Play ${item.title}`}><Play size={17} fill="currentColor" /></button>
               </div>
-              <div className="playlist-info"><div className="playlist-meta">{item.event.toUpperCase()} <span>·</span> {item.songs} SONGS</div><h3>{item.title}</h3><p>{item.mood} · {item.genre}</p><div className="track-line">{item.languages.join(" / ")} · {item.time}</div><a className="youtube-search-link" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(item.tracks.replace(" · ", " ") + " " + item.languages[0] + " songs")}`} target="_blank" rel="noreferrer">Find these songs on YouTube <ArrowRight size={13} /></a></div>
+              <div className="playlist-info"><div className="playlist-meta">{item.event.toUpperCase()} <span>·</span> {item.songs} SONGS</div><h3>{item.title}</h3><p>{item.mood} · {item.genre}</p><div className="track-line">{item.languages.join(" / ")} · {item.time}</div><button className="playlist-load-link" onClick={() => startPlaylist(item.event)}>Play this playlist <Play size={12} fill="currentColor" /></button></div>
             </article>)}
           </div>
           {filtered.length === 0 && <div className="empty-state">No playlists match those filters. Try another language, mood or genre.</div>}
-          {selected && <div className="track-details"><div><span className="section-kicker">PLAYLIST DETAILS</span><h3>{selected.title}</h3><p>{selected.tracks}</p><small>{selected.languages.join(" / ")} · {selected.songs} songs · {selected.time}</small><a className="youtube-search-link" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(selected.tracks.replace(" · ", " ") + " " + selected.languages[0] + " songs")}`} target="_blank" rel="noreferrer">Search this playlist on YouTube <ArrowRight size={13} /></a></div><button onClick={() => setSelectedPlaylist(null)} aria-label="Close playlist details">Close</button></div>}
-          <section className="youtube-player-panel" aria-label="YouTube music player">
-            <div className="youtube-player-copy"><span className="section-kicker">LISTEN WITH YOUTUBE</span><h3>Bring your playlist to life.</h3><p>Paste a YouTube video or playlist link and listen right here. YouTube controls playback inside the player.</p></div>
-            <div className="youtube-load-row"><input aria-label="YouTube video or playlist URL" value={youtubeInput} onChange={(event) => { setYoutubeInput(event.target.value); setYoutubeError(""); }} onKeyDown={(event) => { if (event.key === "Enter") loadYouTube(); }} placeholder="Paste a YouTube link or video ID..." /><button onClick={loadYouTube}>Load player <Play size={14} fill="currentColor" /></button></div>
-            {youtubeError && <p className="youtube-error" role="alert">{youtubeError}</p>}
-            {youtubeEmbed ? <div className="youtube-frame-wrap"><iframe src={youtubeEmbed} title="YouTube music player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div> : <div className="youtube-placeholder"><span><Play size={22} fill="currentColor" /></span><p>Your YouTube player will appear here</p></div>}
+          {selected && <div className="track-details"><div><span className="section-kicker">PLAYLIST DETAILS</span><h3>{selected.title}</h3><p>{selected.tracks}</p><small>{selected.languages.join(" / ")} · {selected.songs} songs · {selected.time}</small><button className="playlist-load-link" onClick={() => startPlaylist(selected.event)}>Play playlist <Play size={12} fill="currentColor" /></button></div><button onClick={() => setSelectedPlaylist(null)} aria-label="Close playlist details">Close</button></div>}
+          <section className="hosted-player-panel" aria-label="Gana Bajana hosted music player">
+            <div className="hosted-player-heading"><span className="section-kicker">THE GANA BAJANA PLAYER</span><h3>Your music, all in one place.</h3><p>Play audio hosted by Gana Bajana. Select a celebration above to load its available tracks.</p></div>
+            <div className="hosted-player-main">
+              <div className="hosted-cover"><Music2 size={34} /><span>GANA<br />BAJANA</span></div>
+              <div className="hosted-track-details">
+                <strong>{currentTrack?.title ?? "Nothing playing yet"}</strong>
+                <span>{currentTrack?.artist ?? (selectedPlaylist ?? "Choose a celebration playlist")}</span>
+                <div className="hosted-progress">
+                  <span>{formatTime(currentTime)}</span>
+                  <input aria-label="Track progress" type="range" min="0" max={duration || 0} step="1" value={Math.min(currentTime, duration || 0)} disabled={!currentTrack || !duration} onChange={(event) => { const next = Number(event.target.value); if (audioRef.current) audioRef.current.currentTime = next; setCurrentTime(next); }} />
+                  <span>{formatTime(duration)}</span>
+                </div>
+                <div className="hosted-controls">
+                  <button aria-label="Previous track" disabled={!currentTrack || queue.length < 2} onClick={() => changeTrack(-1)}><SkipBack size={17} fill="currentColor" /></button>
+                  <button className="hosted-main-control" aria-label={isPlaying ? "Pause" : "Play"} disabled={!currentTrack} onClick={togglePlayback}>{isPlaying ? <Pause size={18} fill="currentColor" /> : <Play size={18} fill="currentColor" />}</button>
+                  <button aria-label="Next track" disabled={!currentTrack || queue.length < 2} onClick={() => changeTrack(1)}><SkipForward size={17} fill="currentColor" /></button>
+                </div>
+              </div>
+              <label className="hosted-volume"><Volume2 size={16} /><input aria-label="Volume" type="range" min="0" max="1" step="0.05" value={volume} onChange={(event) => setVolume(Number(event.target.value))} /></label>
+            </div>
+            {playerMessage && <p className="hosted-player-message" role="status">{playerMessage}</p>}
+            {currentTrack && <p className="hosted-queue-note">Track {trackIndex + 1} of {queue.length}</p>}
+            <audio ref={audioRef} src={currentTrack?.src} preload="metadata" onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)} onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)} onEnded={() => { if (trackIndex < queue.length - 1) changeTrack(1); else setIsPlaying(false); }} onError={() => { setIsPlaying(false); setPlayerMessage("We couldn't load this audio file. Verify its path in the music library."); }} />
           </section>
-          <p className="demo-note">Playlist suggestions are curated examples. Use the YouTube links to find the songs, or paste a video or playlist link above to play it here. Some videos may not allow embedding.</p>
+          <p className="demo-note">The player is ready for licensed audio. No copyrighted songs are bundled with this site. Add your audio files and track details to the music library to make playlists playable.</p>
         </div>
       </section>
 
