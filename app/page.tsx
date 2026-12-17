@@ -10,23 +10,13 @@ const occasions = [
   { title: "Sangeet", subtitle: "Dance like nobody's watching", emoji: "💃", color: "occasion-purple" },
   { title: "Engagement", subtitle: "The beginning of forever", emoji: "💖", color: "occasion-peach" },
   { title: "Baraat", subtitle: "Bring on the band baaja", emoji: "🥁", color: "occasion-yellow" },
-  { title: "Vidaai", subtitle: "A heartfelt farewell", emoji: "🕊️", color: "occasion-blue" },
   { title: "Reception", subtitle: "An evening to remember", emoji: "🥂", color: "occasion-rose" },
-  { title: "Cocktail Night", subtitle: "Glamour after dark", emoji: "✨", color: "occasion-purple" },
-  { title: "Bride Entry", subtitle: "Her unforgettable moment", emoji: "👑", color: "occasion-peach" },
-  { title: "Groom Entry", subtitle: "Make way for the groom", emoji: "🤵", color: "occasion-green" },
-  { title: "Anniversary", subtitle: "Celebrate your forever", emoji: "❤️", color: "occasion-rose" },
   { title: "Birthday", subtitle: "It's your day!", emoji: "🎂", color: "occasion-blue" },
-  { title: "Baby Shower", subtitle: "A little one on the way", emoji: "🍼", color: "occasion-yellow" },
-  { title: "Puja", subtitle: "Devotion and good wishes", emoji: "🪔", color: "occasion-peach" },
-  { title: "Housewarming", subtitle: "A beautiful new beginning", emoji: "🏡", color: "occasion-green" },
-  { title: "Festivals", subtitle: "Traditions in full colour", emoji: "🪷", color: "occasion-purple" },
-  { title: "Family Gathering", subtitle: "Together is the best place", emoji: "🧡", color: "occasion-blue" },
 ];
 
-const languages = ["Hindi", "Punjabi", "Bhojpuri", "Haryanvi", "Rajasthani", "Marathi", "Gujarati", "Bengali", "Tamil", "Telugu", "Malayalam", "Kannada", "Assamese", "Odia", "Urdu"];
-const moods = ["All moods", "High energy", "Romantic", "Feel good", "Traditional", "Emotional", "Chill", "Devotional"];
-const genres = ["All genres", "Bollywood", "Folk", "Bhangra", "Regional hits", "Indie", "Classical", "Devotional", "Pop"];
+const languages = ["Hindi", "Punjabi"];
+const moods = ["All moods", "High energy", "Romantic", "Feel good"];
+const genres = ["All genres", "Bollywood", "Bhangra", "Folk"];
 
 type AudioTrack = {
   id: string;
@@ -42,23 +32,13 @@ type AudioTrack = {
 
 const playlists = [
   { title: "The Big Fat Indian Wedding", event: "Wedding", languages: ["Hindi", "Punjabi"], songs: 32, time: "1 hr 48 min", mood: "High energy", genre: "Bollywood", color: "rose", emoji: "💍", tracks: "London Thumakda · Gallan Goodiyaan", tag: "THE BIG DAY" },
-  { title: "Haldi Hai!", event: "Haldi", languages: ["Hindi", "Marathi"], songs: 24, time: "1 hr 12 min", mood: "Feel good", genre: "Folk", color: "yellow", emoji: "🌼", tracks: "Navrai Majhi · Gud Naal Ishq Mitha", tag: "SUNSHINE MIX" },
-  { title: "Mehendi Nights", event: "Mehendi", languages: ["Hindi", "Punjabi"], songs: 28, time: "1 hr 26 min", mood: "Chill", genre: "Bollywood", color: "green", emoji: "🌿", tracks: "Mehndi Laga Ke Rakhna · Cutiepie", tag: "MEHENDI EDITION" },
-  { title: "Dance Floor Dhamaal", event: "Sangeet", languages: ["Hindi", "Punjabi", "Haryanvi"], songs: 36, time: "2 hr 05 min", mood: "High energy", genre: "Bhangra", color: "purple", emoji: "🪩", tracks: "Kala Chashma · Aankh Marey", tag: "DANCE ALL NIGHT" },
-  { title: "Birthday Bash", event: "Birthday", languages: ["Hindi", "Punjabi"], songs: 22, time: "58 min", mood: "Feel good", genre: "Pop", color: "blue", emoji: "🎂", tracks: "Baar Baar Din Ye Aaye · Abhi Toh Party", tag: "MAKE A WISH" },
+  { title: "Haldi Hai!", event: "Haldi", languages: ["Hindi"], songs: 24, time: "1 hr 12 min", mood: "Feel good", genre: "Folk", color: "yellow", emoji: "🌼", tracks: "Navrai Majhi · Gud Naal Ishq Mitha", tag: "SUNSHINE MIX" },
+  { title: "Mehendi Nights", event: "Mehendi", languages: ["Hindi", "Punjabi"], songs: 28, time: "1 hr 26 min", mood: "Romantic", genre: "Bollywood", color: "green", emoji: "🌿", tracks: "Mehndi Laga Ke Rakhna · Cutiepie", tag: "MEHENDI EDITION" },
+  { title: "Dance Floor Dhamaal", event: "Sangeet", languages: ["Hindi", "Punjabi"], songs: 36, time: "2 hr 05 min", mood: "High energy", genre: "Bhangra", color: "purple", emoji: "🪩", tracks: "Kala Chashma · Aankh Marey", tag: "DANCE ALL NIGHT" },
   { title: "Made for Each Other", event: "Engagement", languages: ["Hindi", "Punjabi"], songs: 20, time: "1 hr 03 min", mood: "Romantic", genre: "Bollywood", color: "peach", emoji: "💖", tracks: "Ranjha · Raataan Lambiyan", tag: "THE YES MOMENT" },
-  { title: "Baraat Beats", event: "Baraat", languages: ["Hindi", "Punjabi", "Haryanvi"], songs: 30, time: "1 hr 35 min", mood: "High energy", genre: "Bhangra", color: "marigold", emoji: "🥁", tracks: "Mauja Hi Mauja · Sauda Khara Khara", tag: "BAND BAAJA" },
-  { title: "Aashirwad & Vidaai", event: "Vidaai", languages: ["Hindi", "Bengali"], songs: 18, time: "1 hr 02 min", mood: "Emotional", genre: "Bollywood", color: "lavender", emoji: "🕊️", tracks: "Dilbaro · Madhaniya", tag: "FROM THE HEART" },
-  { title: "Reception Royale", event: "Reception", languages: ["Hindi", "English"], songs: 26, time: "1 hr 30 min", mood: "Romantic", genre: "Pop", color: "midnight", emoji: "🥂", tracks: "Perfect · Kesariya", tag: "AFTER THE VOWS" },
-  { title: "Desi Cocktail Club", event: "Cocktail Night", languages: ["Hindi", "Punjabi"], songs: 28, time: "1 hr 42 min", mood: "High energy", genre: "Pop", color: "plum", emoji: "✨", tracks: "Bijlee Bijlee · What Jhumka?", tag: "AFTER DARK" },
-  { title: "A Royal Entrance", event: "Bride Entry", languages: ["Hindi", "Punjabi"], songs: 16, time: "52 min", mood: "Romantic", genre: "Bollywood", color: "rose", emoji: "👑", tracks: "Din Shagna Da · Ranjha", tag: "HER MOMENT" },
-  { title: "Groom's Grand Entry", event: "Groom Entry", languages: ["Hindi", "Punjabi"], songs: 16, time: "49 min", mood: "High energy", genre: "Bhangra", color: "midnight", emoji: "🤵", tracks: "Azeemo Shaan Shahenshah · Tenu Leke", tag: "HIS MOMENT" },
-  { title: "Forever & Always", event: "Anniversary", languages: ["Hindi", "Tamil"], songs: 24, time: "1 hr 20 min", mood: "Romantic", genre: "Indie", color: "peach", emoji: "❤️", tracks: "Tum Se Hi · Vaseegara", tag: "LOVE NOTES" },
-  { title: "Little Star Celebration", event: "Baby Shower", languages: ["Hindi", "Marathi"], songs: 20, time: "1 hr 05 min", mood: "Feel good", genre: "Pop", color: "blue", emoji: "🍼", tracks: "Madhaniya · Laadki", tag: "LITTLE MIRACLE" },
-  { title: "Shubh Aarambh", event: "Puja", languages: ["Hindi", "Gujarati", "Marathi"], songs: 25, time: "1 hr 18 min", mood: "Devotional", genre: "Devotional", color: "saffron", emoji: "🪔", tracks: "Shendur Lal Chadhayo · Jai Ganesh", tag: "AUSPICIOUS NOTES" },
-  { title: "Ghar Aaya Mera Pardesi", event: "Housewarming", languages: ["Hindi", "Gujarati"], songs: 19, time: "1 hr 04 min", mood: "Traditional", genre: "Folk", color: "green", emoji: "🏡", tracks: "Ghar More Pardesiya · Mor Bani", tag: "NEW BEGINNINGS" },
-  { title: "Rang Barse", event: "Festivals", languages: ["Hindi", "Bhojpuri", "Bengali"], songs: 31, time: "1 hr 44 min", mood: "Feel good", genre: "Regional hits", color: "marigold", emoji: "🪷", tracks: "Rang Barse · Dholida", tag: "FESTIVE FAVOURITES" },
-  { title: "Apno Ka Jashn", event: "Family Gathering", languages: ["Hindi", "Tamil", "Telugu"], songs: 27, time: "1 hr 29 min", mood: "Traditional", genre: "Folk", color: "lavender", emoji: "🧡", tracks: "Gallan Goodiyaan · Butta Bomma", tag: "TOGETHER TIME" },
+  { title: "Baraat Beats", event: "Baraat", languages: ["Hindi", "Punjabi"], songs: 30, time: "1 hr 35 min", mood: "High energy", genre: "Bhangra", color: "marigold", emoji: "🥁", tracks: "Mauja Hi Mauja · Sauda Khara Khara", tag: "BAND BAAJA" },
+  { title: "Reception Royale", event: "Reception", languages: ["Hindi", "Punjabi"], songs: 26, time: "1 hr 30 min", mood: "Romantic", genre: "Bollywood", color: "midnight", emoji: "🥂", tracks: "Perfect · Kesariya", tag: "AFTER THE VOWS" },
+  { title: "Birthday Bash", event: "Birthday", languages: ["Hindi", "Punjabi"], songs: 22, time: "58 min", mood: "Feel good", genre: "Bollywood", color: "blue", emoji: "🎂", tracks: "Baar Baar Din Ye Aaye · Abhi Toh Party", tag: "MAKE A WISH" },
 ];
 
 export default function Home() {
