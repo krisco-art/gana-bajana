@@ -38,11 +38,7 @@ type AudioTrack = {
 
 // Add only audio files that Gana Bajana has permission to host.
 // Place files inside public/music and reference them with a path such as /music/wedding/song.mp3.
-const audioLibrary: Record<string, AudioTrack[]> = {
-  // Wedding: [
-  //   { id: "wedding-01", title: "Track title", artist: "Artist", src: "/music/wedding/track-name.mp3" },
-  // ],
-};
+
 
 const playlists = [
   { title: "The Big Fat Indian Wedding", event: "Wedding", languages: ["Hindi", "Punjabi"], songs: 32, time: "1 hr 48 min", mood: "High energy", genre: "Bollywood", color: "rose", emoji: "💍", tracks: "London Thumakda · Gallan Goodiyaan", tag: "THE BIG DAY" },
@@ -80,6 +76,7 @@ export default function Home() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
   const [playerMessage, setPlayerMessage] = useState("Choose a playlist to see its available tracks.");
+  const [audioLibrary, setAudioLibrary] = useState<Record<string, AudioTrack[]>>({});
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const currentTrack = queue[trackIndex] ?? null;
 
@@ -95,9 +92,18 @@ export default function Home() {
   const selected = playlists.find((playlist) => playlist.title === selectedPlaylist);
 
   useEffect(() => {
+    fetch("/music/library.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("Music library not found");
+        return response.json();
+      })
+      .then((library: Record<string, AudioTrack[]>) => setAudioLibrary(library))
+      .catch(() => setPlayerMessage("The music library could not be loaded. Please try again later."));
+  }, []);
+
+  useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentTrack) return;
-    audio.volume = volume;
     audio.load();
     if (isPlaying) {
       audio.play().catch(() => {
@@ -105,7 +111,11 @@ export default function Home() {
         setPlayerMessage("This audio file could not be played. Check that the file exists and is a supported format.");
       });
     }
-  }, [currentTrack, isPlaying, volume]);
+  }, [currentTrack]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume]);
 
   const startPlaylist = (event: string) => {
     const tracks = audioLibrary[event] ?? [];
